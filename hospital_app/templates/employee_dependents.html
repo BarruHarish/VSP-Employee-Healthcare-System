@@ -1,192 +1,53 @@
 {% extends "employee_base.html" %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-title">My Dependents</h1>
-    <button class="btn-primary" data-modal-target="addDepModal" style="background-color: #17a2b8;"><i class="fas fa-plus"></i> Add Dependent</button>
+<div class="page-header" style="margin-bottom: 20px;">
+    <h1 class="page-title"><i class="fas fa-users"></i> My Dependents</h1>
+    <p style="color: #666; margin-top: 5px;">View your registered family members. To add or modify dependents, please contact the HR Administration.</p>
 </div>
 
-<div class="table-container">
-    <table class="data-table">
+<div style="margin-bottom: 20px; padding: 15px; background-color: #e0f2f1; border-left: 4px solid #00897b; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <p style="margin: 0; color: #004d40;"><i class="fas fa-info-circle" style="color: #00897b; margin-right: 8px;"></i> <strong>Note:</strong> All dependent data is strictly managed through the centralized Master Data records.</p>
+</div>
+
+<div class="table-container" style="overflow-x: visible; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px; width: 100%; display: block; background: #fff;">
+    <table class="data-table" style="width: 100%; border-collapse: collapse; table-layout: auto;">
         <thead>
-            <tr>
-                <th>Name</th>
-                <th>Relationship</th>
-                <th>Date of Birth</th>
-                <th>Contact</th>
-                <th>Status</th>
-                <th>Actions</th>
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #e9ecef;">
+                <th style="padding: 15px; text-align: left; color: #495057; font-weight: 600;">Dependent Name</th>
+                <th style="padding: 15px; text-align: left; color: #495057; font-weight: 600;">Relationship</th>
+                <th style="padding: 15px; text-align: left; color: #495057; font-weight: 600;">Blood Group</th>
+                <th style="padding: 15px; text-align: left; color: #495057; font-weight: 600;">Date of Birth</th>
+                <th style="padding: 15px; text-align: left; color: #495057; font-weight: 600;">Gender</th>
+                <th style="padding: 15px; text-align: center; color: #495057; font-weight: 600;">Status</th>
             </tr>
         </thead>
         <tbody>
             {% for dep in dependents %}
-            <tr>
-                <td><strong>{{ dep.dependent_name }}</strong><br><small>{{ dep.gender }} | {{ dep.blood_group }}</small></td>
-                <td><span class="badge badge-active">{{ dep.relationship }}</span></td>
-                <td>{{ dep.dob }}</td>
-                <td>{{ dep.mobile }}<br><small>Aadhaar: {{ dep.aadhaar_number }}</small></td>
-                <td>
-                    <span class="badge {% if dep.status == 'Active' %}badge-active{% else %}badge-inactive{% endif %}">
-                        {{ dep.status }}
+            <tr style="border-bottom: 1px solid #e9ecef; transition: background-color 0.2s;">
+                <td style="padding: 15px; vertical-align: middle;"><strong>{{ dep.dependent_name }}</strong></td>
+                <td style="padding: 15px; vertical-align: middle;">
+                    <span class="badge" style="background-color: 
+                        {% if dep.relationship == 'Self' %}#0d6efd
+                        {% elif dep.relationship == 'Spouse' %}#d63384
+                        {% elif dep.relationship in ['Father', 'Mother'] %}#6c757d
+                        {% else %}#198754{% endif %}; color: white; padding: 6px 12px; border-radius: 20px; font-weight: 500;">
+                        {{ dep.relationship }}
                     </span>
                 </td>
-                <td class="action-btns">
-                    <button class="edit" data-modal-target="editDepModal" 
-                            data-dependent_id="{{ dep.dependent_id }}"
-                            data-dependent_name="{{ dep.dependent_name }}"
-                            data-relationship="{{ dep.relationship }}"
-                            data-dob="{{ dep.dob }}"
-                            data-gender="{{ dep.gender }}"
-                            data-blood_group="{{ dep.blood_group }}"
-                            data-mobile="{{ dep.mobile }}"
-                            data-aadhaar_number="{{ dep.aadhaar_number }}"
-                            data-status="{{ dep.status }}"
-                            title="Edit">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <form action="{{ url_for('employee_dependents') }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this dependent?');">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="dependent_id" value="{{ dep.dependent_id }}">
-                        <button type="submit" class="delete" title="Delete"><i class="fas fa-trash-alt"></i></button>
-                    </form>
+                <td style="padding: 15px; vertical-align: middle;">{{ dep.blood_group or '-' }}</td>
+                <td style="padding: 15px; vertical-align: middle;">{{ dep.dob or '-' }}</td>
+                <td style="padding: 15px; vertical-align: middle;">{{ dep.gender or '-' }}</td>
+                <td style="padding: 15px; vertical-align: middle; text-align: center;">
+                    <span class="badge" style="background-color: #d1e7dd; color: #0f5132; padding: 6px 12px; border-radius: 20px; font-weight: 500;">Active</span>
                 </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="6" style="text-align: center;">No dependents added yet.</td>
+                <td colspan="6" style="padding: 30px; text-align: center; color: #6c757d; font-style: italic;">No dependents found in the Master Data.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-</div>
-
-<!-- Add Dependent Modal -->
-<div id="addDepModal" class="modal">
-    <div class="modal-content" style="max-width: 600px;">
-        <span class="close-modal">&times;</span>
-        <h2 class="modal-title">Add Dependent</h2>
-        <form action="{{ url_for('employee_dependents') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <input type="hidden" name="action" value="add">
-            
-            <div class="form-group" style="grid-column: 1 / -1;">
-                <label>Dependent Name</label>
-                <input type="text" name="dependent_name" class="form-control" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Relationship</label>
-                <select name="relationship" class="form-control" required>
-                    <option value="">Select</option>
-                    <option value="02 - Spouse">02 - Spouse</option>
-                    <option value="03 - Father">03 - Father</option>
-                    <option value="04 - Mother">04 - Mother</option>
-                    <option value="05 - Son">05 - Son</option>
-                    <option value="06 - Daughter">06 - Daughter</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Date of Birth</label>
-                <input type="date" name="dob" class="form-control" required>
-            </div>
-
-            <div class="form-group">
-                <label>Gender</label>
-                <select name="gender" class="form-control">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Blood Group</label>
-                <input type="text" name="blood_group" class="form-control">
-            </div>
-
-            <div class="form-group">
-                <label>Mobile Number</label>
-                <input type="text" name="mobile" class="form-control">
-            </div>
-
-            <div class="form-group">
-                <label>Aadhaar Number (Optional)</label>
-                <input type="text" name="aadhaar_number" class="form-control">
-            </div>
-            
-            <div style="grid-column: 1 / -1; margin-top: 15px;">
-                <button type="submit" class="btn-primary" style="width: 100%;">Add Dependent</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Edit Dependent Modal -->
-<div id="editDepModal" class="modal">
-    <div class="modal-content" style="max-width: 600px;">
-        <span class="close-modal">&times;</span>
-        <h2 class="modal-title">Edit Dependent</h2>
-        <form action="{{ url_for('employee_dependents') }}" method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <input type="hidden" name="action" value="edit">
-            <input type="hidden" name="dependent_id" value="">
-            
-            <div class="form-group" style="grid-column: 1 / -1;">
-                <label>Dependent Name</label>
-                <input type="text" name="dependent_name" class="form-control" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Relationship</label>
-                <select name="relationship" class="form-control" required>
-                    <option value="02 - Spouse">02 - Spouse</option>
-                    <option value="03 - Father">03 - Father</option>
-                    <option value="04 - Mother">04 - Mother</option>
-                    <option value="05 - Son">05 - Son</option>
-                    <option value="06 - Daughter">06 - Daughter</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Date of Birth</label>
-                <input type="date" name="dob" class="form-control" required>
-            </div>
-
-            <div class="form-group">
-                <label>Gender</label>
-                <select name="gender" class="form-control">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Blood Group</label>
-                <input type="text" name="blood_group" class="form-control">
-            </div>
-
-            <div class="form-group">
-                <label>Mobile Number</label>
-                <input type="text" name="mobile" class="form-control">
-            </div>
-
-            <div class="form-group">
-                <label>Aadhaar Number</label>
-                <input type="text" name="aadhaar_number" class="form-control">
-            </div>
-
-            <div class="form-group">
-                <label>Status</label>
-                <select name="status" class="form-control">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
-            </div>
-            
-            <div style="grid-column: 1 / -1; margin-top: 15px;">
-                <button type="submit" class="btn-primary" style="width: 100%;">Update Dependent</button>
-            </div>
-        </form>
-    </div>
 </div>
 {% endblock %}

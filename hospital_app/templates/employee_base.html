@@ -19,21 +19,45 @@
             <h2><i class="fas fa-heartbeat"></i> VSP Health</h2>
         </div>
         <ul class="sidebar-nav">
-            <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-user-circle"></i> My Profile</a></li>
+            <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('employee_profile') }}" class="{% if request.endpoint == 'employee_profile' %}active{% endif %}"><i class="fas fa-user-circle"></i> My Profile</a></li>
             <li><a href="{{ url_for('employee_dependents') }}" class="{% if request.endpoint == 'employee_dependents' %}active{% endif %}"><i class="fas fa-users"></i> My Dependents</a></li>
             <li><a href="{{ url_for('book') }}" class="{% if request.endpoint == 'book' %}active{% endif %}"><i class="fas fa-calendar-plus"></i> Book Appointment</a></li>
+            <li><a href="{{ url_for('employee_history') }}" class="{% if request.endpoint == 'employee_history' %}active{% endif %}"><i class="fas fa-history"></i> Appointment History</a></li>
         </ul>
     </aside>
 
     <!-- Main Content -->
     <main class="main-content">
-        <header class="topbar">
-            <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
-            <div class="user-profile">
-                <span>Welcome, <strong>{{ session.name }}</strong></span>
-                <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <header class="topbar" style="height: 80px; background-color: #ffffff; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="menu-toggle" id="menu-toggle" style="background: none; border: none; font-size: 1.25rem; color: #0F4C81; cursor: pointer;"><i class="fas fa-bars"></i></button>
+                <img src="{{ url_for('static', filename='images/vizag_steel_banner.jpg') }}" alt="Vizag Steel Banner" style="height: 50px;">
+            </div>
+            <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
+                <div style="text-align: right; line-height: 1.2;">
+                    <span style="display: block; font-weight: 600; color: #1f2937;">Welcome, {{ session.name }}</span>
+                    <span style="display: block; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Role: Employee View</span>
+                </div>
+                
+                {% if session.role == 'ADMIN' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn-logout" style="background-color: #f59e0b; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: background-color 0.2s;"><i class="fas fa-arrow-left"></i> Back to Admin</a>
+                {% elif session.role == 'DOCTOR' %}
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn-logout" style="background-color: #17a2b8; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: background-color 0.2s;"><i class="fas fa-arrow-left"></i> Back to Doctor</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn-logout" style="background-color: #0F4C81; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: background-color 0.2s;"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
         </header>
+
+        {% if session.role == 'ADMIN' or session.role == 'DOCTOR' %}
+        <div style="padding: 15px 20px 0 20px; color: #6b7280; font-size: 0.9rem;">
+            <i class="fas fa-home"></i> 
+            <a href="{% if session.role == 'ADMIN' %}{{ url_for('admin_dashboard') }}{% else %}{{ url_for('doctor_dashboard') }}{% endif %}" style="color: #0F4C81; text-decoration: none;">
+                {{ session.role|capitalize }} Dashboard
+            </a> 
+            &gt; <span style="color: #1f2937; font-weight: 500;">Employee Portal</span>
+        </div>
+        {% endif %}
 
         <div class="page-content">
             {% with messages = get_flashed_messages(with_categories=true) %}

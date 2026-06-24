@@ -21,6 +21,7 @@
         </div>
         <ul class="sidebar-nav">
             <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+
             <li><a href="{{ url_for('admin_departments') }}" class="{% if request.endpoint == 'admin_departments' %}active{% endif %}"><i class="fas fa-building"></i> Departments</a></li>
             <li><a href="{{ url_for('admin_doctors') }}" class="{% if request.endpoint == 'admin_doctors' %}active{% endif %}"><i class="fas fa-user-md"></i> Doctors</a></li>
             <li><a href="{{ url_for('admin_employee_departments') }}" class="{% if request.endpoint == 'admin_employee_departments' %}active{% endif %}"><i class="fas fa-industry"></i> Employee Departments</a></li>
@@ -28,17 +29,25 @@
             <li><a href="{{ url_for('admin_patients') }}" class="{% if request.endpoint == 'admin_patients' %}active{% endif %}"><i class="fas fa-users"></i> Manage Dependents</a></li>
             <li><a href="{{ url_for('admin_appointments') }}" class="{% if request.endpoint == 'admin_appointments' %}active{% endif %}"><i class="fas fa-calendar-check"></i> Appointments</a></li>
             <li><a href="{{ url_for('admin_reports') }}" class="{% if request.endpoint == 'admin_reports' %}active{% endif %}"><i class="fas fa-file-invoice"></i> Reports</a></li>
+            <li><a href="{{ url_for('admin_import_data') }}" class="{% if request.endpoint == 'admin_import_data' %}active{% endif %}"><i class="fas fa-file-excel"></i> Import Data</a></li>
+            <li style="margin-top: 20px;"><a href="{{ url_for('dashboard') }}" style="background-color: #f3f4f6; color: #1f2937; border-radius: 8px; margin: 0 15px;"><i class="fas fa-user"></i> My Employee Portal</a></li>
         </ul>
     </aside>
 
     <!-- Main Content -->
     <main class="main-content">
         <!-- Topbar -->
-        <header class="topbar">
-            <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
-            <div class="user-profile">
-                <span>Welcome, <strong>{{ session.name }}</strong></span>
-                <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <header class="topbar" style="height: 80px; background-color: #ffffff; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="menu-toggle" id="menu-toggle" style="background: none; border: none; font-size: 1.25rem; color: #0F4C81; cursor: pointer;"><i class="fas fa-bars"></i></button>
+                <img src="{{ url_for('static', filename='images/vizag_steel_banner.jpg') }}" alt="Vizag Steel Banner" style="height: 50px;">
+            </div>
+            <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
+                <div style="text-align: right; line-height: 1.2;">
+                    <span style="display: block; font-weight: 600; color: #1f2937;">Welcome, {{ session.name }}</span>
+                    <span style="display: block; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Role: Admin</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout" style="background-color: #0F4C81; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: background-color 0.2s;"><i class="fas fa-sign-out-alt"></i> Logout</a>
             </div>
         </header>
 

@@ -1,0 +1,274 @@
+{% extends "doctor_base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Custom utility classes to supplement admin_style.css without breaking it */
+    .action-btn {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        border-radius: 5px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .btn-approve { background-color: var(--success-color); }
+    .btn-approve:hover { background-color: #218838; }
+    
+    .btn-reject { background-color: var(--danger-color); }
+    .btn-reject:hover { background-color: #c82333; }
+    
+    .btn-start { background-color: var(--primary-color); }
+    .btn-start:hover { background-color: var(--secondary-color); }
+    
+    .btn-complete { background-color: var(--info-color); }
+    .btn-complete:hover { background-color: #138496; }
+
+    /* Responsive grid for tables if we want them side-by-side, but vertical stacking matches admin dashboard perfectly */
+    .section-spacing {
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Doctor Dashboard</h1>
+</div>
+
+<!-- TOP ROW: Statistics Cards -->
+<div class="dashboard-cards section-spacing">
+    <div class="card" style="border-left-color: var(--warning-color);">
+        <div class="card-info">
+            <h3>Pending Requests</h3>
+            <h2>{{ stats.pending }}</h2>
+        </div>
+        <div class="card-icon" style="color: var(--warning-color);"><i class="fas fa-clock"></i></div>
+    </div>
+    
+    <div class="card" style="border-left-color: var(--primary-color);">
+        <div class="card-info">
+            <h3>Approved Today</h3>
+            <h2>{{ stats.approved_today }}</h2>
+        </div>
+        <div class="card-icon" style="color: var(--primary-color);"><i class="fas fa-check-circle"></i></div>
+    </div>
+
+    <div class="card" style="border-left-color: var(--info-color);">
+        <div class="card-info">
+            <h3>Patients Waiting</h3>
+            <h2>
+                {% set waiting_list = [] %}
+                {% for a in main_feed if a.status in ['Approved', 'Waiting', 'In Consultation'] %}
+                    {% set _ = waiting_list.append(a) %}
+                {% endfor %}
+                {{ waiting_list|length }}
+            </h2>
+        </div>
+        <div class="card-icon" style="color: var(--info-color);"><i class="fas fa-user-injured"></i></div>
+    </div>
+    
+    <div class="card" style="border-left-color: var(--success-color);">
+        <div class="card-info">
+            <h3>Completed Today</h3>
+            <h2>{{ stats.completed_today }}</h2>
+        </div>
+        <div class="card-icon" style="color: var(--success-color);"><i class="fas fa-check-double"></i></div>
+    </div>
+</div>
+
+<!-- Data Pre-Processing -->
+{% set pending_list = [] %}
+{% set today_queue = [] %}
+{% for appt in main_feed %}
+    {% if appt.status == 'Pending' %}
+        {% set _ = pending_list.append(appt) %}
+    {% else %}
+        {% set _ = today_queue.append(appt) %}
+    {% endif %}
+{% endfor %}
+
+<!-- MIDDLE ROW: Pending Appointment Requests -->
+<div class="table-container section-spacing">
+    <div class="table-header">
+        <h3>Pending Appointment Requests</h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Employee Details</th>
+                <th>Appointment Number</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if pending_list|length == 0 %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">No pending requests at the moment.</td>
+            </tr>
+            {% else %}
+                {% for appt in pending_list %}
+                <tr>
+                    <td>
+                        <strong style="color: var(--text-main);">{{ appt.patient_name }}</strong>
+                        <br><span class="badge" style="background-color: transparent; border: 1px solid var(--border-color); color: var(--text-muted); margin-top: 5px;">{{ appt.relationship }}</span>
+                    </td>
+                    <td>
+                        {{ appt.emp_name or 'N/A' }}
+                    </td>
+                    <td>{{ appt.appointment_number }}</td>
+                    <td><strong>{{ appt.appointment_date }}</strong></td>
+                    <td>{{ appt.appointment_time }}</td>
+                    <td style="white-space: nowrap;">
+                        <button class="action-btn btn-approve" onclick="processAppt({{ appt.appointment_id }}, 'Approve')"><i class="fas fa-check"></i> Approve</button>
+                        <button class="action-btn btn-reject" onclick="processAppt({{ appt.appointment_id }}, 'Reject')"><i class="fas fa-times"></i> Reject</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- BOTTOM ROW: Today's Consultation Queue -->
+<div class="table-container section-spacing">
+    <div class="table-header">
+        <h3>Today's Consultation Queue</h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Queue Number</th>
+                <th>Patient Name</th>
+                <th>Appointment Number</th>
+                <th>Time Slot</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if today_queue|length == 0 %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Queue is empty.</td>
+            </tr>
+            {% else %}
+                {% set next_patient_found = false %}
+                {% for appt in today_queue %}
+                    {% set is_in_consult = appt.status == 'In Consultation' %}
+                    {% set is_completed = appt.status == 'Completed' %}
+                    {% set is_next = false %}
+                    {% if not is_completed and not is_in_consult and not next_patient_found %}
+                        {% set is_next = true %}
+                        {% set next_patient_found = true %}
+                    {% endif %}
+                    
+                    <tr {% if is_in_consult %}style="background-color: #eaf1f8; border-left: 4px solid var(--primary-color);"{% elif is_next %}style="background-color: #e8f5e9; border-left: 4px solid var(--success-color);"{% endif %}>
+                        <td style="font-size: 1.1rem; font-weight: bold; color: {% if is_in_consult %}var(--primary-color){% elif is_next %}var(--success-color){% else %}var(--text-muted){% endif %};">
+                            Queue #{{ loop.index }}
+                        </td>
+                        <td>
+                            <strong style="color: var(--text-main);">{{ appt.patient_name }}</strong>
+                            <br><span class="badge" style="background-color: transparent; border: 1px solid var(--border-color); color: var(--text-muted); margin-top: 5px;">{{ appt.relationship }}</span>
+                        </td>
+                        <td>{{ appt.appointment_number }}</td>
+                        <td><strong>{{ appt.appointment_time }}</strong></td>
+                        <td>
+                            {% if is_in_consult %}
+                                <span class="badge" style="background-color: var(--primary-color); color: white;">In Consultation</span>
+                            {% elif is_next %}
+                                <span class="badge badge-active" style="background-color: var(--success-color); color: white;">Next Patient</span>
+                            {% elif is_completed %}
+                                <span class="badge badge-completed">Completed</span>
+                            {% else %}
+                                <span class="badge badge-pending" style="background-color: #e2e8f0; color: #475569;">Waiting</span>
+                            {% endif %}
+                        </td>
+                        <td style="white-space: nowrap;">
+                            {% if is_in_consult %}
+                                <button class="action-btn btn-complete" onclick="updateStatus({{ appt.appointment_id }}, 'Completed')"><i class="fas fa-check-circle"></i> Complete</button>
+                            {% elif is_next %}
+                                <button class="action-btn btn-start" onclick="updateStatus({{ appt.appointment_id }}, 'In Consultation')"><i class="fas fa-stethoscope"></i> Start Consultation</button>
+                            {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- UPCOMING APPOINTMENTS ROW -->
+<div class="table-container section-spacing">
+    <div class="table-header">
+        <h3>Upcoming Appointments</h3>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Appointments Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if upcoming_summary|length == 0 %}
+            <tr>
+                <td colspan="2" style="text-align: center; color: var(--text-muted); padding: 20px;">No upcoming appointments in the next 7 days.</td>
+            </tr>
+            {% else %}
+                {% for summary in upcoming_summary %}
+                <tr>
+                    <td style="font-weight: 500; color: var(--text-main);">{{ summary.date_label }}</td>
+                    <td><span class="badge badge-active" style="font-size: 0.9rem;">{{ summary.count }} Appointments</span></td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function processAppt(id, action) {
+        if(action === 'Reject') {
+            const reason = prompt("Enter rejection reason:");
+            if(reason === null) return;
+            fetch('/api/doctor/reject_appointment', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({appointment_id: id, reason: reason})
+            }).then(res => res.json()).then(data => {
+                if(data.success) location.reload();
+                else alert(data.message);
+            });
+        } else {
+            fetch('/api/doctor/approve_appointment', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({appointment_id: id})
+            }).then(res => res.json()).then(data => {
+                if(data.success) location.reload();
+                else alert(data.message);
+            });
+        }
+    }
+
+    function updateStatus(id, newStatus) {
+        fetch('/api/doctor/update_appointment_status', {
+            method: 'POST', 
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({appointment_id: id, status: newStatus})
+        }).then(res => res.json()).then(data => {
+            if(data.success) location.reload();
+            else alert(data.message);
+        });
+    }
+</script>
+{% endblock %}

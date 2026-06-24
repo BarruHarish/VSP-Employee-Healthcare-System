@@ -14,6 +14,7 @@
     <table class="data-table" id="docTable">
         <thead>
             <tr>
+                <th>Doctor ID</th>
                 <th>Name</th>
                 <th>Department</th>
                 <th>Specialization</th>
@@ -26,6 +27,7 @@
         <tbody>
             {% for doc in doctors %}
             <tr>
+                <td><strong>{{ doc.doctor_id }}</strong></td>
                 <td><strong>{{ doc.name }}</strong><br><small>{{ doc.qualification }}</small></td>
                 <td>{{ doc.dept_name }}</td>
                 <td>{{ doc.specialization }}<br><small>Exp: {{ doc.experience }}</small></td>
@@ -61,7 +63,7 @@
             </tr>
             {% else %}
             <tr>
-                <td colspan="7" style="text-align: center;">No doctors found.</td>
+                <td colspan="8" style="text-align: center;">No doctors found.</td>
             </tr>
             {% endfor %}
         </tbody>

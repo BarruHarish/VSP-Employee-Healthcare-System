@@ -1,0 +1,32 @@
+{% extends "doctor_base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-users"></i> My Patients</h1>
+</div>
+
+<div class="table-container" style="width: 100%;">
+    <table class="data-table" style="width: 100%;">
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Relationship</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in patients %}
+            <tr>
+                <td><strong>{{ p.patient_name }}</strong></td>
+                <td>{{ p.relationship }}</td>
+                <td><span class="badge badge-success">Assigned</span></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center;">No patients assigned yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

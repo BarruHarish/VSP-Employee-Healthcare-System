@@ -1,0 +1,56 @@
+{% extends "doctor_base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-user-md"></i> My Profile</h1>
+</div>
+
+<div class="card" style="max-width: 800px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Doctor ID</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.doctor_id }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Name</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.name }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Department</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.dept_name or '-' }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Specialization</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.specialization or '-' }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Phone Number</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.phone_number or '-' }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Email</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.email or '-' }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Gender</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.gender or '-' }}</p>
+        </div>
+        <div>
+            <label style="color: #666; font-size: 0.9rem;">Qualification</label>
+            <p style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;">{{ doctor.qualification or '-' }}</p>
+        </div>
+        <div style="grid-column: span 2;">
+            <label style="color: #666; font-size: 0.9rem;">Status</label>
+            <p style="margin-top: 5px;">
+                <span class="badge" style="background-color: {% if doctor.status == 'Active' %}#28a745{% else %}#dc3545{% endif %}; color: white; padding: 5px 15px; font-size: 0.9rem;">
+                    {{ doctor.status or 'Active' }}
+                </span>
+            </p>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+        <p style="color: #666; font-size: 0.9rem;"><i class="fas fa-info-circle"></i> Profile details are centrally managed. To update your qualifications or contact info, please provide the details to the Admin.</p>
+    </div>
+</div>
+{% endblock %}

@@ -46,7 +46,7 @@
                 <th>Department</th>
                 <th>Date & Time</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <!-- <th>Actions</th> removed for read-only admin -->
             </tr>
         </thead>
         <tbody>
@@ -66,29 +66,7 @@
                         {{ apt.status }}
                     </span>
                 </td>
-                <td class="action-btns" style="white-space: nowrap;">
-                    {% if apt.status == 'Pending' %}
-                    <form action="{{ url_for('admin_appointments') }}" method="POST" style="display:inline;" onsubmit="return confirm('Approve this appointment?');">
-                        <input type="hidden" name="action" value="update_status">
-                        <input type="hidden" name="id" value="{{ apt.appointment_id }}">
-                        <input type="hidden" name="status" value="Approved">
-                        <button type="submit" class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem; margin-right: 5px;">Approve</button>
-                    </form>
-                    <form action="{{ url_for('admin_appointments') }}" method="POST" style="display:inline;" onsubmit="return confirm('Cancel this appointment?');">
-                        <input type="hidden" name="action" value="update_status">
-                        <input type="hidden" name="id" value="{{ apt.appointment_id }}">
-                        <input type="hidden" name="status" value="Cancelled">
-                        <button type="submit" class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem; background-color: var(--danger-color);">Cancel</button>
-                    </form>
-                    {% elif apt.status == 'Approved' %}
-                    <form action="{{ url_for('admin_appointments') }}" method="POST" style="display:inline;" onsubmit="return confirm('Mark this appointment as Completed?');">
-                        <input type="hidden" name="action" value="update_status">
-                        <input type="hidden" name="id" value="{{ apt.appointment_id }}">
-                        <input type="hidden" name="status" value="Completed">
-                        <button type="submit" class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem; background-color: var(--info-color);">Mark Completed</button>
-                    </form>
-                    {% endif %}
-                </td>
+                <!-- read only -->
             </tr>
             {% else %}
             <tr>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal - VSP Healthcare</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_style.css') }}">
+    <style>
+        /* Doctor Theme Overrides */
+        .sidebar { background-color: #17a2b8; }
+        .sidebar-header h2 { color: #ffffff; }
+        .sidebar-nav a { color: #f8f9fa; }
+        .sidebar-nav a i { color: #e9ecef; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background-color: #138496; color: #fff; }
+        .sidebar-nav a:hover i, .sidebar-nav a.active i { color: #fff; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-stethoscope"></i> Doctor Portal</h2>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('doctor_dashboard') }}" class="{% if request.endpoint == 'doctor_dashboard' %}active{% endif %}"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('doctor_appointments') }}" class="{% if request.endpoint == 'doctor_appointments' %}active{% endif %}"><i class="fas fa-calendar-check"></i> Patient Appointments</a></li>
+            <li><a href="{{ url_for('doctor_patients') }}" class="{% if request.endpoint == 'doctor_patients' %}active{% endif %}"><i class="fas fa-notes-medical"></i> Patients</a></li>
+            <li><a href="{{ url_for('doctor_profile') }}" class="{% if request.endpoint == 'doctor_profile' %}active{% endif %}"><i class="fas fa-user-md"></i> Profile</a></li>
+            <li style="margin-top: 20px;"><a href="{{ url_for('dashboard') }}" style="background-color: #e9ecef; color: #17a2b8; border-radius: 8px; margin: 0 15px;"><i class="fas fa-user"></i> My Employee Portal</a></li>
+            <li style="margin-top: 10px;"><a href="{{ url_for('logout') }}" class="btn-logout" style="color: white; justify-content: center; background-color: #dc3545; margin: 0 15px;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar" style="height: 80px; background-color: #ffffff; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="menu-toggle" id="menu-toggle" style="background: none; border: none; font-size: 1.25rem; color: #0F4C81; cursor: pointer;"><i class="fas fa-bars"></i></button>
+                <img src="{{ url_for('static', filename='images/vizag_steel_banner.jpg') }}" alt="Vizag Steel Banner" style="height: 50px;">
+            </div>
+            <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
+                <div style="text-align: right; line-height: 1.2;">
+                    <span style="display: block; font-weight: 600; color: #1f2937;">Welcome, {{ session.name }}</span>
+                    <span style="display: block; font-size: 0.8rem; color: #6b7280; font-weight: 500;">Role: Doctor</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout" style="background-color: #0F4C81; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: background-color 0.2s;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content" style="width: 100%; max-width: 100%;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/admin_script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

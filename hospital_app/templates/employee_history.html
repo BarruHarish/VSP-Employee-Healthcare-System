@@ -1,0 +1,50 @@
+{% extends "employee_base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-history"></i> Appointment History</h1>
+</div>
+
+<div class="table-container" style="width: 100%;">
+    <table class="data-table" style="width: 100%;">
+        <thead>
+            <tr>
+                <th>Apt No.</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for apt in appointments %}
+            <tr>
+                <td>{{ apt.appointment_number }}</td>
+                <td>{{ apt.patient_name }} <br><small class="text-muted">{{ apt.relationship }}</small></td>
+                <td>{{ apt.doctor_name }}</td>
+                <td>{{ apt.dept_name }}</td>
+                <td>{{ apt.appointment_date }} <br><strong>{{ apt.appointment_time }}</strong></td>
+                <td>
+                    <span class="badge 
+                        {% if apt.status == 'PENDING' %}badge-pending
+                        {% elif apt.status == 'APPROVED' %}badge-active
+                        {% elif apt.status == 'REJECTED' %}badge-inactive
+                        {% elif apt.status == 'Completed' %}badge-completed
+                        {% else %}badge-warning{% endif %}">
+                        {{ apt.status }}
+                    </span>
+                    {% if apt.status == 'REJECTED' and apt.rejection_reason %}
+                    <br><small style="color: #dc3545; display: block; margin-top: 5px;">Reason: {{ apt.rejection_reason }}</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center;">No appointment history found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

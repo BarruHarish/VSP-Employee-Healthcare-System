@@ -21,8 +21,8 @@
                 {% endif %}
                 <li><a href="{{ url_for('logout') }}" class="btn-logout">Logout ({{ session.get('name') }})</a></li>
             {% else %}
-                <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="{{ url_for('register') }}" class="btn-primary">Register</a></li>
+                <li><a href="{{ url_for('login') }}">Employee Login</a></li>
+                <li><a href="{{ url_for('login') }}">Doctor Login</a></li>
             {% endif %}
         </ul>
     </nav>

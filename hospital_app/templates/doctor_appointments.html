@@ -1,0 +1,104 @@
+{% extends "doctor_base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-calendar-check"></i> All Appointments</h1>
+</div>
+
+<div class="table-container" style="width: 100%;">
+    <table class="data-table" style="width: 100%;">
+        <thead>
+            <tr>
+                <th>Apt No.</th>
+                <th>Patient Name</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for apt in appointments %}
+            <tr>
+                <td>{{ apt.appointment_number }}</td>
+                <td>{{ apt.patient_name }} <br><small class="text-muted">{{ apt.relationship }}</small></td>
+                <td>{{ apt.appointment_date }} <br><strong>{{ apt.appointment_time }}</strong></td>
+                <td>
+                    <span class="badge 
+                        {% if apt.status == 'Pending' %}badge-pending
+                        {% elif apt.status == 'Approved' %}badge-active
+                        {% elif apt.status == 'Completed' %}badge-completed
+                        {% else %}badge-inactive{% endif %}"
+                        {% if apt.status == 'Pending' %}style="background-color: #ffc107; color: #000;"{% endif %}
+                        {% if apt.status == 'Approved' %}style="background-color: #28a745; color: #fff;"{% endif %}
+                        {% if apt.status == 'Completed' %}style="background-color: #17a2b8; color: #fff;"{% endif %}>
+                        {{ apt.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if apt.status == 'Pending' %}
+                    <button onclick="approveAppointment({{ apt.appointment_id }})" class="btn-primary" style="background-color: #28a745; padding: 5px 10px; font-size: 0.8rem; margin-right: 5px;">Approve</button>
+                    <button onclick="showRejectModal({{ apt.appointment_id }})" class="btn-primary" style="background-color: #dc3545; padding: 5px 10px; font-size: 0.8rem;">Reject</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">No appointments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+    <div style="background: #fff; padding: 20px; border-radius: 8px; width: 400px; max-width: 90%;">
+        <h3>Reject Appointment</h3>
+        <p>Please select a reason for rejection:</p>
+        <select id="rejectReason" style="width: 100%; padding: 8px; margin-bottom: 15px;">
+            <option value="Doctor unavailable">Doctor unavailable</option>
+            <option value="Invalid request">Invalid request</option>
+            <option value="Duplicate booking">Duplicate booking</option>
+            <option value="Department mismatch">Department mismatch</option>
+            <option value="Other">Other</option>
+        </select>
+        <input type="hidden" id="rejectAptId">
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button onclick="document.getElementById('rejectModal').style.display='none'" class="btn-primary" style="background-color: #6c757d;">Cancel</button>
+            <button onclick="submitReject()" class="btn-primary" style="background-color: #dc3545;">Confirm Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveAppointment(id) {
+    if(!confirm('Approve this appointment?')) return;
+    fetch('/api/doctor/approve_appointment', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({appointment_id: id})
+    }).then(r => r.json()).then(d => {
+        if(d.success) location.reload();
+        else alert(d.message);
+    });
+}
+
+function showRejectModal(id) {
+    document.getElementById('rejectAptId').value = id;
+    document.getElementById('rejectModal').style.display = 'flex';
+}
+
+function submitReject() {
+    const id = document.getElementById('rejectAptId').value;
+    const reason = document.getElementById('rejectReason').value;
+    fetch('/api/doctor/reject_appointment', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({appointment_id: id, reason: reason})
+    }).then(r => r.json()).then(d => {
+        if(d.success) location.reload();
+        else alert(d.message);
+    });
+}
+</script>
+{% endblock %}

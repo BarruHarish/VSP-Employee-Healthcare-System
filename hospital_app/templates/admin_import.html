@@ -1,0 +1,153 @@
+{% extends "admin_base.html" %}
+
+{% block extra_css %}
+<style>
+    .upload-zone {
+        border: 2px dashed #0F4C81;
+        border-radius: 8px;
+        padding: 40px 20px;
+        text-align: center;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+        background-color: #eff6ff;
+        border-color: #2563eb;
+    }
+    .upload-zone i {
+        font-size: 3rem;
+        color: #0F4C81;
+        margin-bottom: 15px;
+    }
+    .upload-zone h4 {
+        margin: 0 0 10px 0;
+        color: #1f2937;
+        font-size: 1.2rem;
+    }
+    .upload-zone p {
+        color: #6b7280;
+        margin: 0;
+    }
+    #file-input {
+        display: none;
+    }
+    .file-name-display {
+        margin-top: 15px;
+        font-weight: 600;
+        color: #059669;
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-cloud-upload-alt"></i> Smart Data Import</h1>
+</div>
+
+<div class="card" style="padding: 30px; max-width: 800px; margin: 0 auto 30px auto;">
+    <div style="text-align: center; margin-bottom: 25px;">
+        <h3>Upload Master Data</h3>
+        <p class="text-muted">The system will automatically detect if the file contains Employees, Doctors, Dependents, or Departments. Existing records are safely updated without losing history.</p>
+    </div>
+    
+    <form action="{{ url_for('admin_import_data') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+        <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <i class="fas fa-file-excel"></i>
+            <h4>Drag & Drop File Here</h4>
+            <p>or click to browse (.xlsx, .xls, .csv)</p>
+            <div class="file-name-display" id="file-name"></div>
+        </div>
+        
+        <input type="file" name="file" id="file-input" accept=".xlsx, .xls, .csv" required onchange="handleFileSelect(this)">
+        
+        <div style="text-align: center;">
+            <button type="submit" class="btn-primary" id="submit-btn" style="padding: 12px 30px; font-size: 1.1rem; border-radius: 6px; display: none;">
+                <i class="fas fa-upload"></i> Process Upload
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if stats %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h3 style="margin-bottom: 15px; color: #1f2937;">Import Summary: <span style="color: #0F4C81;">{{ detected_type | title }}</span></h3>
+    <div class="dashboard-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px;">
+        <div class="card" style="border-left-color: #0F4C81;">
+            <div class="card-info">
+                <h3 style="font-size: 0.9rem;">Total Processed</h3>
+                <h2 style="font-size: 1.8rem;">{{ stats.total }}</h2>
+            </div>
+        </div>
+        <div class="card" style="border-left-color: #28a745;">
+            <div class="card-info">
+                <h3 style="font-size: 0.9rem;">Newly Imported</h3>
+                <h2 style="font-size: 1.8rem;">{{ stats.imported }}</h2>
+            </div>
+        </div>
+        <div class="card" style="border-left-color: #17a2b8;">
+            <div class="card-info">
+                <h3 style="font-size: 0.9rem;">Updated</h3>
+                <h2 style="font-size: 1.8rem;">{{ stats.updated }}</h2>
+            </div>
+        </div>
+        <div class="card" style="border-left-color: #ffc107;">
+            <div class="card-info">
+                <h3 style="font-size: 0.9rem;">Skipped</h3>
+                <h2 style="font-size: 1.8rem;">{{ stats.skipped }}</h2>
+            </div>
+        </div>
+        <div class="card" style="border-left-color: #dc3545;">
+            <div class="card-info">
+                <h3 style="font-size: 0.9rem;">Failed</h3>
+                <h2 style="font-size: 1.8rem;">{{ stats.failed }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileNameDisplay = document.getElementById('file-name');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Drag over behavior
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            handleFileSelect(fileInput);
+        }
+    });
+
+    function handleFileSelect(input) {
+        if (input.files && input.files.length > 0) {
+            const fileName = input.files[0].name;
+            fileNameDisplay.innerHTML = `<i class="fas fa-check-circle"></i> Selected: ${fileName}`;
+            fileNameDisplay.style.display = 'block';
+            submitBtn.style.display = 'inline-block';
+        } else {
+            fileNameDisplay.style.display = 'none';
+            submitBtn.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
